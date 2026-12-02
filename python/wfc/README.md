@@ -11,6 +11,8 @@ Everything runs from any folder; the examples assume you are in `python/wfc/`. E
 | make a board that follows a picture | `picture.py` |
 | make a new set where each tile is a small board of an existing set | `meta_tilegen.py` |
 | generate line tiles that wrinkle or coil | `fractal_pipe_tilegen.py` |
+| paint tiles by hand in Photoshop | `templates/` (made by `psd_templates.py`) |
+| see which tiles a set is missing, and how often boards restart | `coverage.py` |
 | turn a saved board into a lit relief | `python/blender/heightfield.py` (see `docs/blender.md`) |
 
 ## Boards: `view.py`
@@ -129,15 +131,51 @@ python view.py brush-threads --size 8x6 --cell 192
 
 ### By hand
 
-Make a folder in `common/tilesets/`, add the PNGs, write `tileset.json` (format below), then run `view.py --list` to catch edges that match nothing.
+1. **Paint the tiles** from a template in `templates/` (below), exporting each as a PNG.
+2. **Make a folder** in `common/tilesets/` with the PNGs and a `tileset.json` (format below).
+3. **Check it:**
 
-`python coverage.py <set>` lists the neighbour combinations no tile fits, as the edges each missing tile would need (`-` = side left free). A set with none can never get stuck. Gaps usually don't stop a board, because the solver steers around them; they decide which patterns can appear (no dead-end tile, no dead ends). `--seeds 20` solves 20 boards and counts restarts, which is the real test: road restarts with no simple gaps to blame, because its rule (every road branches) reaches further than one cell. `python coverage.py` alone gives the counts for every set.
+```
+python view.py --list                  edges that match nothing
+python coverage.py myset               neighbour combinations no tile fits, as tiles you could add
+python coverage.py myset --seeds 20    plus: solve 20 boards of 20x20 and count restarts
+python coverage.py                     gap counts for every set
+python view.py myset                   look at a board
+```
 
-`templates/` has four 360 x 360 Photoshop files for painting tiles, one for each count of sections per side (1–4). Guides split every section into thirds (every 120, 60, 40 or 30 px), and each third gets one letter in the edge code: `BBB` is a full section, `xBx` the middle third only, `BxR` two treatments. A 3-section edge is 9 letters. Letters mean whatever treatment you choose; matching only compares them. For other layouts, Photoshop's View > Guides > New Guide Layout (3n columns and rows, gutter 0) gives the same guides.
+#### Templates
 
-Each template also has a `-masks` version with a hidden "Masks" group of layers to Ctrl+click as selections (Shift adds, Alt subtracts, Shift+Alt intersects): stubs from each position to the centre line, quarter-circle arcs joining two neighbouring sides, wedges from each side to the centre, and the 20% edge bands that brightness matching reads. Layers are named by edge-code position (`Top 3`, `Top 3 + Left 7`), numbered clockwise like the codes, so Bottom counts right to left and Left bottom to top. Masks are a full position wide; contract the selection for thinner lines. A corner stub such as `Top 1` also runs along the neighbouring side.
+`templates/` has a 360 x 360 Photoshop file for each count of sections per side, 1 to 4:
 
-`psd_templates.py` makes these files: `python psd_templates.py 3` for the masks version, `--plain` for guides only, `--size` for another tile size (it must split into 3 x sections whole pixels). To add a shape, write a function for it in the script and add a group in `build()`.
+| File | Positions per side | Guides every |
+|---|---|---|
+| `tile-360-1-section.psd` | 3 | 120 px |
+| `tile-360-2-sections.psd` | 6 | 60 px |
+| `tile-360-3-sections.psd` | 9 | 40 px |
+| `tile-360-4-sections.psd` | 12 | 30 px |
+
+Guides split every section into thirds, and each third gets one letter in the edge code: `BBB` is a full section, `xBx` the middle third only, `BxR` two treatments. A 3-section edge is 9 letters. Letters mean whatever treatment you choose; matching only compares them. For other layouts, Photoshop's View > Guides > New Guide Layout (3n columns and rows, gutter 0) gives the same guides.
+
+Each file also has a `-masks` version (e.g. `tile-360-3-sections-masks.psd`) with a hidden "Masks" group of layers to use as selections:
+
+- Ctrl+click a layer thumbnail to select its shape. Add Shift to add to the selection, Alt to subtract, Shift+Alt to keep only the overlap. For example `Top 4` + `Bottom 6` is a straight line across; `Top 2 + Left 8` + `Right 5` is a curve plus a stub.
+- **Stubs:** each position to the centre line. **Arcs:** quarter circles joining two neighbouring sides. **Wedges:** each side to the centre. **Edge bands:** the 20% strips that brightness matching reads.
+- Layers are named by edge-code position (`Top 3`, `Top 3 + Left 7`), numbered clockwise like the codes, so Bottom counts right to left and Left bottom to top.
+- Masks are a full position wide; Select > Modify > Contract gives thinner lines. A corner stub such as `Top 1` also runs along the neighbouring side.
+
+`psd_templates.py` makes these files:
+
+```
+python psd_templates.py 3                  templates/tile-360-3-sections-masks.psd
+python psd_templates.py 3 --plain          templates/tile-360-3-sections.psd (guides only)
+python psd_templates.py 2 --size 480       another tile size (must split into 3 x sections whole pixels)
+```
+
+To add a shape, write a function for it in the script and add a group in `build()`.
+
+#### Coverage: how many tiles?
+
+`coverage.py` lists the neighbour combinations no tile fits, as the edges each missing tile would need (`-` = side left free). A set with none can never get stuck. Gaps usually don't stop a board, because the solver steers around them; they decide which patterns can appear (no dead-end tile, no dead ends). `--seeds` measures restarts, which is the real test: road restarts with no simple gaps to blame, because its rule (every road branches) reaches further than one cell. It works with `--match`, `--tol` and `--sections` too.
 
 ## Files
 
