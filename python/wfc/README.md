@@ -131,6 +131,8 @@ python view.py brush-threads --size 8x6 --cell 192
 
 Make a folder in `common/tilesets/`, add the PNGs, write `tileset.json` (format below), then run `view.py --list` to catch edges that match nothing.
 
+`python coverage.py <set>` lists the neighbour combinations no tile fits, as the edges each missing tile would need (`-` = side left free). A set with none can never get stuck. Gaps usually don't stop a board, because the solver steers around them; they decide which patterns can appear (no dead-end tile, no dead ends). `--seeds 20` solves 20 boards and counts restarts, which is the real test: road restarts with no simple gaps to blame, because its rule (every road branches) reaches further than one cell. `python coverage.py` alone gives the counts for every set.
+
 `templates/` has four 360 x 360 Photoshop files for painting tiles, one for each count of sections per side (1–4). Guides split every section into thirds (every 120, 60, 40 or 30 px), and each third gets one letter in the edge code: `BBB` is a full section, `xBx` the middle third only, `BxR` two treatments. A 3-section edge is 9 letters. Letters mean whatever treatment you choose; matching only compares them. For other layouts, Photoshop's View > Guides > New Guide Layout (3n columns and rows, gutter 0) gives the same guides.
 
 Each template also has a `-masks` version with a hidden "Masks" group of layers to Ctrl+click as selections (Shift adds, Alt subtracts, Shift+Alt intersects): stubs from each position to the centre line, quarter-circle arcs joining two neighbouring sides, wedges from each side to the centre, and the 20% edge bands that brightness matching reads. Layers are named by edge-code position (`Top 3`, `Top 3 + Left 7`), numbered clockwise like the codes, so Bottom counts right to left and Left bottom to top. Masks are a full position wide; contract the selection for thinner lines. A corner stub such as `Top 1` also runs along the neighbouring side.
@@ -148,6 +150,7 @@ Each template also has a `-masks` version with a hidden "Masks" group of layers 
 | `meta_tilegen.py` | WFC inside WFC |
 | `fractal_pipe_tilegen.py` | Generated line tiles |
 | `carbon_silicon_tilegen.py` | Generates the carbon-silicon tiles. It writes its own `manifest.json` (and has its own small solver); after regenerating, copy the PNGs into `common/tilesets/carbon-silicon/` and update `tileset.json` to match |
+| `coverage.py` | Neighbour combinations a set has no tile for, and how often boards restart |
 | `psd_templates.py` | Makes the Photoshop tile templates in `templates/`: guides at every third of each section, plus mask layers |
 | `import_tileart.py` | One-off that converted the old `tileart` sets. Kept as a record of where each table came from |
 
