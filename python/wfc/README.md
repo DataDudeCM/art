@@ -131,6 +131,8 @@ python view.py brush-threads --size 8x6 --cell 192
 
 Make a folder in `common/tilesets/`, add the PNGs, write `tileset.json` (format below), then run `view.py --list` to catch edges that match nothing.
 
+`templates/` has four 360 x 360 Photoshop files for painting tiles, one for each count of sections per side (1–4). Guides split every section into thirds (every 120, 60, 40 or 30 px), and each third gets one letter in the edge code: `BBB` is a full section, `xBx` the middle third only, `BxR` two treatments. A 3-section edge is 9 letters. Letters mean whatever treatment you choose; matching only compares them. For other layouts, Photoshop's View > Guides > New Guide Layout (3n columns and rows, gutter 0) gives the same guides.
+
 ## Files
 
 | File | Job |
