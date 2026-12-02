@@ -133,6 +133,8 @@ Make a folder in `common/tilesets/`, add the PNGs, write `tileset.json` (format 
 
 `templates/` has four 360 x 360 Photoshop files for painting tiles, one for each count of sections per side (1–4). Guides split every section into thirds (every 120, 60, 40 or 30 px), and each third gets one letter in the edge code: `BBB` is a full section, `xBx` the middle third only, `BxR` two treatments. A 3-section edge is 9 letters. Letters mean whatever treatment you choose; matching only compares them. For other layouts, Photoshop's View > Guides > New Guide Layout (3n columns and rows, gutter 0) gives the same guides.
 
+Each template also has a `-masks` version with a hidden "Masks" group of layers to Ctrl+click as selections (Shift adds, Alt subtracts, Shift+Alt intersects): stubs from each position to the centre line, quarter-circle arcs joining two neighbouring sides, wedges from each side to the centre, and the 20% edge bands that brightness matching reads. Layers are named by edge-code position (`Top 3`, `Top 3 + Left 7`), numbered clockwise like the codes, so Bottom counts right to left and Left bottom to top. Masks are a full position wide; contract the selection for thinner lines. A corner stub such as `Top 1` also runs along the neighbouring side.
+
 ## Files
 
 | File | Job |
