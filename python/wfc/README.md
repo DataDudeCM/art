@@ -135,6 +135,8 @@ Make a folder in `common/tilesets/`, add the PNGs, write `tileset.json` (format 
 
 Each template also has a `-masks` version with a hidden "Masks" group of layers to Ctrl+click as selections (Shift adds, Alt subtracts, Shift+Alt intersects): stubs from each position to the centre line, quarter-circle arcs joining two neighbouring sides, wedges from each side to the centre, and the 20% edge bands that brightness matching reads. Layers are named by edge-code position (`Top 3`, `Top 3 + Left 7`), numbered clockwise like the codes, so Bottom counts right to left and Left bottom to top. Masks are a full position wide; contract the selection for thinner lines. A corner stub such as `Top 1` also runs along the neighbouring side.
 
+`psd_templates.py` makes these files: `python psd_templates.py 3` for the masks version, `--plain` for guides only, `--size` for another tile size (it must split into 3 x sections whole pixels). To add a shape, write a function for it in the script and add a group in `build()`.
+
 ## Files
 
 | File | Job |
@@ -146,6 +148,7 @@ Each template also has a `-masks` version with a hidden "Masks" group of layers 
 | `meta_tilegen.py` | WFC inside WFC |
 | `fractal_pipe_tilegen.py` | Generated line tiles |
 | `carbon_silicon_tilegen.py` | Generates the carbon-silicon tiles. It writes its own `manifest.json` (and has its own small solver); after regenerating, copy the PNGs into `common/tilesets/carbon-silicon/` and update `tileset.json` to match |
+| `psd_templates.py` | Makes the Photoshop tile templates in `templates/`: guides at every third of each section, plus mask layers |
 | `import_tileart.py` | One-off that converted the old `tileart` sets. Kept as a record of where each table came from |
 
 `common/tilesets/pipe/` and `datamodel/` are unfinished sets with no `tileset.json`, so `--list` skips them.
